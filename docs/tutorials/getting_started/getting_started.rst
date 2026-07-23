@@ -25,13 +25,13 @@ Install vcstool:
 
 .. code-block:: bash
 
-   sudo apt install python3-vcstool
+   sudo apt install python3-vcstool git
 
 Install cyclonedds for ROS 2 communication(if you haven't already):
 
 .. code-block:: bash
 
-   sudo apt install ros-humble-rmw-cyclonedds-cpp
+   sudo apt install ros-${ROS_DISTRO}-rmw-cyclonedds-cpp
    echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
 
 2. Download the cartesian_motion_base source code:
