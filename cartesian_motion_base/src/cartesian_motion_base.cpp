@@ -167,7 +167,7 @@ bool CartesianMotionBase::move_wrench(
   return false;
 }
 
-bool CartesianMotionBase::sleep(double duration)
+bool CartesianMotionBase::task_sleep(double duration)
 {
   double current_duration = (system_state_.current_time - system_state_.start_time).seconds();
   if (current_duration >= duration) {

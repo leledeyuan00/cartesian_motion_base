@@ -55,6 +55,7 @@ install(
 # Export
 ament_export_include_directories(include)
 ament_export_libraries(${CARTESIAN_MOTION_BASE})
+ament_export_dependencies(${THIS_PACKAGE_INCLUDE_DEPENDS})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

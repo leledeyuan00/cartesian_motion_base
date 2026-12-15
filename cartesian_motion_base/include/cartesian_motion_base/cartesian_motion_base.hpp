@@ -247,7 +247,7 @@ protected:
    * @param duration
    * @return finish or not
    */
-  bool sleep(double duration);
+  bool task_sleep(double duration);
 
   /**
    * @brief joint move
