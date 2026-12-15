@@ -265,7 +265,7 @@ protected:
    * @param task
    * @return the task number
    */
-  uint8_t task_pushback(std::shared_ptr<cartesian_motion_base::MotionTask> task);
+  size_t task_pushback(std::shared_ptr<cartesian_motion_base::MotionTask> task);
   void task_execute();
 
   /**
@@ -273,7 +273,10 @@ protected:
    */
   void set_task_finished()
   {
-    next_task_offset_ = 1;
+    if (system_state_.task_num >= tasks_vector_.size()) {
+      return;
+    }
+    next_task_num_ = system_state_.task_num + 1;
     tasks_vector_[system_state_.task_num]->set_state(TaskState::FINISH);
   }
 
@@ -283,13 +286,13 @@ protected:
    */
   void goto_specific_task(size_t task_num)
   {
-    if (task_num >= tasks_vector_.size()) {
+    if (task_num >= tasks_vector_.size() || system_state_.task_num >= tasks_vector_.size()) {
       RCLCPP_WARN(
-        this->get_logger(), "Task number %zu is out of range, max task number is %zu", task_num,
-        tasks_vector_.size() - 1);
+        this->get_logger(), "Invalid transition %zu -> %zu (task count: %zu)",
+        system_state_.task_num, task_num, tasks_vector_.size());
       return;
     }
-    next_task_offset_ = task_num - system_state_.task_num;
+    next_task_num_ = task_num;
     tasks_vector_[system_state_.task_num]->set_state(TaskState::FINISH);
   }
 
@@ -306,7 +309,9 @@ protected:
    */
   void goto_last_task()
   {
-    goto_specific_task(tasks_vector_.size() - 1);
+    if (!tasks_vector_.empty()) {
+      goto_specific_task(tasks_vector_.size() - 1);
+    }
   }
 
   // get initialized states
@@ -321,7 +326,8 @@ protected:
 
   // states
   SystemState system_state_;   // current task number, current time, start time
-  uint8_t next_task_offset_ = 1;
+  size_t next_task_num_ = 1;
+  bool tasks_finished_ = false;
 
   // std
   std::thread control_loop_thread_;

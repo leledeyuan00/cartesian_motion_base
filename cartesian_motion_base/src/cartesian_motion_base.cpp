@@ -220,6 +220,10 @@ bool CartesianMotionBase::joint_move(
 
 void CartesianMotionBase::task_execute()
 {
+  if (tasks_finished_ || system_state_.task_num >= tasks_vector_.size()) {
+    active_ = false;
+    return;
+  }
   auto current_task = tasks_vector_[system_state_.task_num];
   system_state_.current_time = my_clock_.now();
   // The task state for executing the task
@@ -237,9 +241,9 @@ void CartesianMotionBase::task_execute()
 
         system_state_.start_time = my_clock_.now();
 
-        current_task->init();
-
+        // An init callback may request a transition to another task.
         current_task->set_state(TaskState::EXECUTE);
+        current_task->init();
         break;
       }
 
@@ -256,13 +260,14 @@ void CartesianMotionBase::task_execute()
         RCLCPP_INFO(
           this->get_logger(), "The task [%zu]: %s finished", system_state_.task_num,
           current_task->get_name().c_str());
-        // Check if the task is the last task
-        if (system_state_.task_num == tasks_vector_.size() - 1) {
+        // Only sequential completion advances past the last task.
+        if (next_task_num_ >= tasks_vector_.size()) {
           RCLCPP_INFO(this->get_logger(), "All tasks finished");
+          tasks_finished_ = true;
           active_ = false;
           return;
         }
-        system_state_.task_num = system_state_.task_num + next_task_offset_;
+        system_state_.task_num = next_task_num_;
         break;
       }
 
@@ -271,7 +276,7 @@ void CartesianMotionBase::task_execute()
   }
 }
 
-uint8_t CartesianMotionBase::task_pushback(std::shared_ptr<cartesian_motion_base::MotionTask> task)
+size_t CartesianMotionBase::task_pushback(std::shared_ptr<cartesian_motion_base::MotionTask> task)
 {
   tasks_vector_.push_back(task);
   return tasks_vector_.size() - 1;
